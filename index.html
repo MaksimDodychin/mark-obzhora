@@ -48,19 +48,20 @@
   #colorPop.show { display: flex; gap: 8px; flex-wrap: wrap; width: 190px; }
   #colorPop .sw { width: 38px; height: 38px; }
   #dpad { position: fixed; left: 20px; bottom: 24px; z-index: 16; display: none; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 7px; touch-action: none; }
-  /* ═══ 👥 ВДВОЁМ (заказ Марка 12.09.2026): сверху 1-й, снизу 2-й ═══ */
-  body.coop #dpad.show { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 5px; left: 12px; bottom: calc(50% + 10px); }
-  #dpad2 { position: fixed; left: 12px; bottom: 12px; z-index: 16; display: none; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 5px; touch-action: none; }
+  /* ═══ 👥 ВДВОЁМ ═══ ПРОСЬБА МАРКА 19.09.2026: делим экран ВЕРТИКАЛЬНО —
+     1-й игрок СЛЕВА, 2-й СПРАВА (раньше было сверху/снизу) */
+  body.coop #dpad.show { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 5px; left: 12px; bottom: 12px; }
+  #dpad2 { position: fixed; left: calc(50% + 12px); bottom: 12px; z-index: 16; display: none; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 5px; touch-action: none; }
   body.coop #dpad2.show { display: grid; }
   #dpad2 .dbtn { font-size: 20px; }
   #btnU2 { grid-column: 2; grid-row: 1; } #btnL2 { grid-column: 1; grid-row: 2; }
   #btnR2 { grid-column: 3; grid-row: 2; } #btnD2 { grid-column: 2; grid-row: 3; }
-  #splitLine { position: fixed; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; z-index: 15;
-    background: linear-gradient(90deg,#0000,#ffffffcc,#0000); display: none; pointer-events: none; }
+  #splitLine { position: fixed; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; z-index: 15;
+    background: linear-gradient(180deg,#0000,#ffffffcc,#0000); display: none; pointer-events: none; }
   body.coop #splitLine { display: block; }
-  .coopTag { position: fixed; right: 12px; z-index: 15; display: none; background: #0e1b38cc;
+  .coopTag { position: fixed; top: 10px; z-index: 15; display: none; background: #0e1b38cc;
     border: 2px solid #ffffff33; border-radius: 12px; padding: 4px 10px; font-weight: 900; font-size: 14px; }
-  .coopTag.p1 { top: 10px; border-color: #7CFC9B88; } .coopTag.p2 { top: calc(50% + 10px); border-color: #ffd34d88; }
+  .coopTag.p1 { left: 12px; border-color: #7CFC9B88; } .coopTag.p2 { right: 12px; border-color: #ffd34d88; }
   body.coop .coopTag { display: block; } body.coop #hud { display: none !important; }
   #dpad.show { display: grid; }
   .dbtn { display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; background: radial-gradient(circle at 35% 30%, #5a6a9a, #2c3350); border: 2px solid #ffffff55; border-radius: 15px; user-select: none; touch-action: none; box-shadow: 0 3px 10px #0007; }
@@ -126,7 +127,7 @@ body.coop #bigMsg{top:25%;font-size:clamp(18px,3.7vw,32px);max-width:65vw;}
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#2a2438">
-  <script>window.__APP_VER = "8e979e0163";</script>
+  <script>window.__APP_VER = "511b8cd4df";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -1279,12 +1280,13 @@ function updateCamera(dt) { camFor(player, camera, dt); if (coop && player2) cam
 const _sz = new THREE.Vector2();
 function renderCoop() {
   renderer.getSize(_sz);
-  const w = Math.floor(_sz.x), h = Math.floor(_sz.y), hh = Math.floor(h / 2);
+  // 👥 левая половина — 1-й игрок, правая — 2-й (просьба Марка 19.09.2026)
+  const w = Math.floor(_sz.x), h = Math.floor(_sz.y), hw = Math.floor(w / 2);
   renderer.setScissorTest(true);
-  renderer.setViewport(0, hh, w, h - hh); renderer.setScissor(0, hh, w, h - hh);
-  camera.aspect = w / (h - hh); camera.updateProjectionMatrix(); prepareObzhoraView(camera); renderer.render(scene, camera);
-  renderer.setViewport(0, 0, w, hh); renderer.setScissor(0, 0, w, hh);
-  camera2.aspect = w / hh; camera2.updateProjectionMatrix(); prepareObzhoraView(camera2); renderer.render(scene, camera2);
+  renderer.setViewport(0, 0, hw, h); renderer.setScissor(0, 0, hw, h);
+  camera.aspect = hw / h; camera.updateProjectionMatrix(); prepareObzhoraView(camera); renderer.render(scene, camera);
+  renderer.setViewport(hw, 0, w - hw, h); renderer.setScissor(hw, 0, w - hw, h);
+  camera2.aspect = (w - hw) / h; camera2.updateProjectionMatrix(); prepareObzhoraView(camera2); renderer.render(scene, camera2);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
 }
 function camFor(player, camera, dt) {
