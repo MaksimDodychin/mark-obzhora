@@ -140,7 +140,7 @@ body #bigMsg {
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png">
   <meta name="msapplication-TileImage" content="icon-192.png">
   <meta name="msapplication-TileColor" content="#2a2438">
-  <script>window.__APP_VER = "f373c02e8e";</script>
+  <script>window.__APP_VER = "37aa27f82e";</script>
 </head>
 <body>
 <div id="err"></div>
@@ -1522,8 +1522,8 @@ let matchLeft = MATCH;
 function resetWorld() {
   arenaScale = 1; kitchen.scale.setScalar(1);           // новая игра — кухня снова обычная
   vacuums.forEach(v => {scene.remove(v.mesh);astraDispose(v.mesh);}); vacuums = [];
-  pellets.forEach(p => scene.remove(p.mesh)); pellets.length = 0; boosters.forEach(b => scene.remove(b.mesh)); boosters.length = 0; lollis.forEach(l => scene.remove(l.mesh)); lollis.length = 0;
-  shields.forEach(s => scene.remove(s.mesh)); shields.length = 0;
+  pellets.forEach(p => scene.remove(p.mesh)); pellets.length = 0; boosters.forEach(b => {scene.remove(b.mesh);astraDispose(b.mesh);}); boosters.length = 0; lollis.forEach(l => {scene.remove(l.mesh);astraDispose(l.mesh);}); lollis.length = 0;
+  shields.forEach(s => {scene.remove(s.mesh);astraDispose(s.mesh);}); shields.length = 0;
   // игрок (с выбранным нарядом)
   const skin = SKINS[chosenColor] || SKINS[0]; playerInvisible = !!skin.invis;
   player = makeVac(skin.hex, true); applySkin(player.mesh, skin); player.x = 0; player.z = 0; player.mesh.position.set(0, 0, 0); vacuums.push(player);
@@ -1578,7 +1578,7 @@ function eatable(v) { if (v.shieldT > 0) return false;
   if (v.isPlayer) return v.size >= SHIELD && !inSafe(v); return true; }
 function canEat(a, b) { return !a.dead && !b.dead && eatable(b) && a.r > b.r * 1.13; }
 
-function removeBot(b) { b.dead = true; scene.remove(b.mesh); const i = vacuums.indexOf(b); if (i >= 0) vacuums.splice(i, 1); }
+function removeBot(b) { b.dead = true; scene.remove(b.mesh);astraDispose(b.mesh); const i = vacuums.indexOf(b); if (i >= 0) vacuums.splice(i, 1); }
 // Съеденный бот НЕ исчезает — он уменьшается до стартового размера, ровно как ты.
 // Поэтому за 5 минут матч не заканчивается: соперники всегда на кухне.
 function resetBot(b) {
@@ -1984,6 +1984,15 @@ window.__мкИгра = {
   убрать(g) { scene.remove(g); },
 };
 
+
+// Отпускаем управление, если браузер не прислал keyup/pointerup при уходе из игры.
+function resetFocusInput(){
+  keys.clear();ptr.active=false;
+  for(const pad of [dpad,dpad2]) for(const k of Object.keys(pad)) pad[k]=0;
+  document.querySelectorAll('#dpad .on,#dpad2 .on').forEach(e=>e.classList.remove('on'));
+}
+addEventListener('blur',resetFocusInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFocusInput();});
 window.__dbg = {
   // ── 👥 вдвоём ──
   get coop() { return coop; },
